@@ -42,6 +42,21 @@ Indexes:
 - `remote_entry_id`
 - `modified_at`
 
+### Person transaction stats
+
+Stored rollups of `transaction`, one row per person, rebuilt by the engine9 server (`TransactionWorker.loadLastClickStats` once engine9 owns the last-click stats). Recurring means `recurs_id>0` with a positive amount.
+
+- `person_transaction_stats` (primary `person_id`): `transaction_count`, `transaction_revenue`, `recurring_transactions`, `recurring_revenue`, and the id / date / amount of the first, last, and largest transaction and of the first and last recurring transaction.
+- `person_transaction_stats_by_fiscal_year` (primary `person_id`, `fiscal_year`): count and revenue, all and recurring, per fiscal year. Fiscal years follow the `fiscal_year_start` setting.
+- `person_transaction_summary` (view): every `person` with their `person_transaction_stats`, with counts and amounts `0` for people with no transactions.
+
+## Settings
+
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `fiscal_year_start` | `string` | `01-01` | First day of the fiscal year as `MM-DD`. A date on or after it belongs to the next year's fiscal year (with `07-01`, 2026-07-01 is fiscal 2027). |
+| `major_donor_threshold` | `int` | `1200` | Fiscal-year revenue at or above which a person is a major customer for that year. |
+
 ## Inbound Behavior
 
 The inbound `upsert` transform writes rows to `transaction`.
