@@ -44,18 +44,16 @@ Indexes:
 
 ### Person transaction stats
 
-Stored rollups of `transaction`, one row per person, rebuilt by the engine9 server (`TransactionWorker.loadLastClickStats` once engine9 owns the last-click stats). Recurring means `recurs_id>0` with a positive amount.
+Stored rollups of `transaction`, one row per person, rebuilt by the engine9 server (`TransactionWorker.loadTransactionRollups` once engine9 owns the transaction rollups). Recurring means `recurs_id>0` with a positive amount.
 
 - `person_transaction_stats` (primary `person_id`): `transaction_count`, `transaction_revenue`, `recurring_transactions`, `recurring_revenue`, and the id / date / amount of the first, last, and largest transaction and of the first and last recurring transaction.
-- `person_transaction_stats_by_fiscal_year` (primary `person_id`, `fiscal_year`): count and revenue, all and recurring, per fiscal year. Fiscal years follow the `fiscal_year_start` setting.
 - `person_transaction_summary` (view): every `person` with their `person_transaction_stats`, with counts and amounts `0` for people with no transactions.
 
-## Settings
+### Fiscal years
 
-| Setting | Type | Default | Description |
-| --- | --- | --- | --- |
-| `fiscal_year_start` | `string` | `01-01` | First day of the fiscal year as `MM-DD`. A date on or after it belongs to the next year's fiscal year (with `07-01`, 2026-07-01 is fiscal 2027). |
-| `major_donor_threshold` | `int` | `1200` | Fiscal-year revenue at or above which a person is a major customer for that year. |
+There is no fiscal-year table. Group or filter by `FISCAL_YEAR(ts)` (and `DAY_OF_FISCAL_YEAR(ts)`) in EQL and segment SQL; the year starts on the account's `fiscal_year_start` setting, which lives on the core plugin (`@engine9/schemas/plugin`), not here.
+
+> **Open gap: fiscal-year donor flags.** The legacy Frakture `transaction_summary` had `is_major_customer_this_fy` (the person gave at least $1,200 in the fiscal year of that transaction) and `is_recurring_customer_this_fy` (the person had a recurring gift in that fiscal year). Frakture's ReportQueries use them for the "1x Gifts From Sustainers / Nonsustainers" breakdown and the `customer_1200` / `customer_recurring` fields. engine9 does not compute them yet: on accounts engine9 has taken over, the `transaction_summary` compatibility view returns `NULL` for both, so those reports show every gift as "Unknown". Before those reports can be trusted on engine9 we need a way to calculate them — most likely a segment clause on `transaction` (person revenue / recurring gifts in `FISCAL_YEAR(ts)`) with the threshold as a segment parameter, not a stored table or a schema setting.
 
 ## Inbound Behavior
 

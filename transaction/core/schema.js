@@ -1,6 +1,6 @@
 /*
   One row per person with transactions, rebuilt from transaction by the engine9 server
-  (TransactionWorker.loadLastClickStats). Same fields as appendTransactionSummary.
+  (TransactionWorker.loadTransactionRollups). Same fields as appendTransactionSummary.
   Recurring transactions are recurs_id>0 with a positive amount.
 */
 const personStatColumns = {
@@ -72,19 +72,6 @@ export const tables = [
       modified_at: 'modified_at'
     },
     indexes: [{ columns: 'person_id', primary: true }]
-  },
-  {
-    name: 'person_transaction_stats_by_fiscal_year',
-    columns: {
-      person_id: { type: 'person_id', nullable: false },
-      fiscal_year: { type: 'int', nullable: false },
-      transaction_count: 'int',
-      transaction_revenue: 'currency',
-      recurring_transactions: 'int',
-      recurring_revenue: 'currency',
-      modified_at: 'modified_at'
-    },
-    indexes: [{ columns: ['person_id', 'fiscal_year'], primary: true }, { columns: ['fiscal_year'] }]
   },
   {
     name: 'person_transaction_summary',
